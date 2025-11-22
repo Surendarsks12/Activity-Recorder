@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Multi-User Daily Activity Tracker → Google Sheets</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <header class="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/90 backdrop-blur">
+      <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div>
+          <h1 class="text-sm font-semibold tracking-tight text-slate-50 sm:text-base">
+            Multi-User Daily Activity Tracker → Google Sheets
+          </h1>
+          <p class="text-[11px] text-slate-400 sm:text-xs">
+            Register/login with a username; each user gets their own sheet. Log work by time slot; rows are added with newest on top.
+          </p>
+        </div>
+        <div class="text-right">
+          <p class="text-[10px] font-mono uppercase tracking-wide text-slate-500">
+            HTML + Apps Script
+          </p>
+          <p class="text-[10px] text-slate-500">Paste your Web App URL once; it is saved locally.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="px-4 py-6 lg:py-8">
+      <div class="mx-auto max-w-5xl space-y-4">
+        <!-- AUTH: Login + registration -->
+        <section
+          id="auth-section"
+          class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 shadow-lg shadow-slate-950/60 sm:p-5"
+        >
+          <header class="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div>
+              <h2 class="text-base font-semibold text-slate-50 sm:text-lg">Account &amp; login</h2>
+              <p class="text-xs text-slate-400">
+                Create a user and log in. The username is also used to create a sheet in your Google Sheet file.
+              </p>
+            </div>
+            <p class="text-[11px] text-slate-500">
+              For light personal use only: passwords are stored in this browser and mirrored (hashed) to your Sheet.
+            </p>
+          </header>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <!-- Login -->
+            <div class="space-y-3">
+              <h3 class="text-sm font-semibold text-slate-100">Log in</h3>
+              <form id="login-form" class="space-y-3">
+                <div class="space-y-1">
+                  <label for="login-username" class="text-xs font-medium text-slate-200">Username</label>
+                  <input
+                    id="login-username"
+                    type="text"
+                    autocomplete="username"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    placeholder="e.g. alex"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="login-password" class="text-xs font-medium text-slate-200">Password</label>
+                  <input
+                    id="login-password"
+                    type="password"
+                    autocomplete="current-password"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center rounded-md border border-sky-500 bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 shadow-sm shadow-sky-500/40 hover:border-sky-400 hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1 focus:ring-offset-slate-950"
+                >
+                  Log in
+                </button>
+              </form>
+            </div>
+
+            <!-- Register -->
+            <div class="space-y-3 border-t border-slate-800 pt-3 sm:border-l sm:border-t-0 sm:pl-4">
+              <h3 class="text-sm font-semibold text-slate-100">Register new user</h3>
+              <form id="register-form" class="space-y-3">
+                <div class="space-y-1">
+                  <label for="register-fullname" class="text-xs font-medium text-slate-200">Full name (optional)</label>
+                  <input
+                    id="register-fullname"
+                    type="text"
+                    autocomplete="name"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    placeholder="e.g. Alex Martin"
+                  />
+                </div>
+                <div class="space-y-1">
+                  <label for="register-username" class="text-xs font-medium text-slate-200">Username</label>
+                  <input
+                    id="register-username"
+                    type="text"
+                    autocomplete="new-username"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    placeholder="e.g. alex"
+                  />
+                </div>
+                <div class="grid gap-3 sm:grid-cols-2">
+                  <div class="space-y-1">
+                    <label for="register-password" class="text-xs font-medium text-slate-200">Password</label>
+                    <input
+                      id="register-password"
+                      type="password"
+                      autocomplete="new-password"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="register-confirm" class="text-xs font-medium text-slate-200">Confirm password</label>
+                    <input
+                      id="register-confirm"
+                      type="password"
+                      autocomplete="new-password"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  class="inline-flex items-center justify-center rounded-md border border-emerald-500 bg-emerald-500 px-4 py-1.5 text-xs font-semibold text-slate-950 shadow-sm shadow-emerald-500/40 hover:border-emerald-400 hover:bg-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 focus:ring-offset-slate-950"
+                >
+                  Register &amp; log in
+                </button>
+                <p class="text-[11px] text-slate-500">
+                  Passwords are hashed in your browser before being sent to Sheets, but this is still not suitable for
+                  sensitive accounts.
+                </p>
+              </form>
+            </div>
+          </div>
+
+          <div id="auth-status-box" class="mt-4 hidden rounded-md border px-3 py-2 text-xs">
+            <p id="auth-status-text" class="text-slate-100"></p>
+          </div>
+        </section>
+
+        <!-- Logged-in status bar -->
+        <section
+          id="user-status-bar"
+          class="hidden rounded-full border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-xs text-emerald-50"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <p>
+              Logged in as <span id="logged-in-username" class="font-semibold text-emerald-200"></span>.
+              <span class="ml-1 text-[10px] text-emerald-300">Your activities will be stored in your own sheet.</span>
+            </p>
+            <button
+              id="logout-btn"
+              type="button"
+              class="rounded-full border border-emerald-400/70 px-3 py-1 text-[11px] font-medium hover:bg-emerald-500/20"
+            >
+              Log out
+            </button>
+          </div>
+        </section>
+
+        <!-- MAIN APP: activity form + recent + setup -->
+        <div id="app-main" class="space-y-4 hidden">
+          <div class="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <!-- LEFT: Entry form -->
+            <section
+              class="space-y-4 rounded-2xl border border-slate-800 bg-slate-950/80 p-4 shadow-lg shadow-slate-950/60 sm:p-5"
+            >
+              <header
+                class="flex flex-col justify-between gap-3 border-b border-slate-800 pb-3 sm:flex-row sm:items-center"
+              >
+                <div>
+                  <h2 class="text-base font-semibold text-slate-50 sm:text-lg">Log an activity</h2>
+                  <p class="text-xs text-slate-400">
+                    Date is auto-filled. Choose a time slot and describe the work you did. You must be logged in first.
+                  </p>
+                </div>
+                <div class="w-full max-w-xs space-y-1 text-right sm:w-64">
+                  <label
+                    for="script-url"
+                    class="flex items-center justify-between gap-2 text-[11px] font-medium text-slate-300"
+                  >
+                    <span>Apps Script Web App URL</span>
+                  </label>
+                  <input
+                    id="script-url"
+                    type="url"
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-[11px] text-slate-100 placeholder:text-slate-600 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  />
+                  <div class="flex items-center justify-between gap-2">
+                    <p id="script-url-status" class="text-[10px] text-slate-500"></p>
+                    <button
+                      id="open-webapp-btn"
+                      class="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] font-medium text-sky-300 hover:border-sky-500 hover:text-sky-200"
+                      type="button"
+                    >
+                      Open Web App
+                    </button>
+                  </div>
+                </div>
+              </header>
+
+              <form id="activity-form" class="space-y-4">
+                <div class="grid gap-3 sm:grid-cols-3">
+                  <div class="space-y-1">
+                    <label for="date" class="text-xs font-medium text-slate-200">Date</label>
+                    <input
+                      id="date"
+                      name="date"
+                      type="date"
+                      required
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="startTime" class="text-xs font-medium text-slate-200">Start time</label>
+                    <input
+                      id="startTime"
+                      name="startTime"
+                      type="time"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="endTime" class="text-xs font-medium text-slate-200">End time</label>
+                    <input
+                      id="endTime"
+                      name="endTime"
+                      type="time"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+                  <div class="space-y-1">
+                    <label for="timeSlot" class="text-xs font-medium text-slate-200">Time slot label</label>
+                    <input
+                      id="timeSlot"
+                      name="timeSlot"
+                      type="text"
+                      placeholder="e.g. Deep work – Morning"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    />
+                  </div>
+                  <div class="space-y-1">
+                    <label for="category" class="text-xs font-medium text-slate-200">Category</label>
+                    <select
+                      id="category"
+                      name="category"
+                      class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    >
+                      <option value="">(optional)</option>
+                      <option value="Deep work">Deep work</option>
+                      <option value="Meetings">Meetings</option>
+                      <option value="Planning">Planning</option>
+                      <option value="Admin">Admin</option>
+                      <option value="Learning">Learning</option>
+                      <option value="Break / Personal">Break / Personal</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="activity" class="text-xs font-medium text-slate-200">Valuable work done</label>
+                  <textarea
+                    id="activity"
+                    name="activity"
+                    rows="3"
+                    required
+                    placeholder="Summarise the main task or outcome for this slot."
+                    class="w-full resize-y rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  ></textarea>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="outcome" class="text-xs font-medium text-slate-200">Outcome / notes (optional)</label>
+                  <textarea
+                    id="outcome"
+                    name="outcome"
+                    rows="2"
+                    placeholder="Key result, blockers, follow-ups, etc."
+                    class="w-full resize-y rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  ></textarea>
+                </div>
+
+                <div class="space-y-1">
+                  <label for="tags" class="text-xs font-medium text-slate-200">Tags (optional)</label>
+                  <input
+                    id="tags"
+                    name="tags"
+                    type="text"
+                    placeholder="e.g. clientA, feature-x, review"
+                    class="w-full rounded-md border border-slate-800 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-50 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                  />
+                  <p class="text-[10px] text-slate-500">
+                    Use comma- or space-separated keywords; useful for pivot tables and filters.
+                  </p>
+                </div>
+
+                <div class="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+                  <div id="status-box" class="hidden rounded-md border px-3 py-2 text-xs">
+                    <p id="status-text" class="text-slate-100"></p>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      id="clear-form-btn"
+                      type="button"
+                      class="rounded-md border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-slate-500 hover:bg-slate-900"
+                    >
+                      Clear
+                    </button>
+                    <button
+                      type="submit"
+                      class="inline-flex items-center gap-1.5 rounded-md border border-sky-500 bg-sky-500 px-4 py-1.5 text-xs font-semibold text-slate-950 shadow-sm shadow-sky-500/40 hover:border-sky-400 hover:bg-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-1 focus:ring-offset-slate-950"
+                    >
+                      <span>Save to Google Sheets</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <!-- RIGHT: Recent entries + tips -->
+            <section class="space-y-4">
+              <div
+                class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 shadow-lg shadow-slate-950/60"
+              >
+                <header class="mb-2 flex items-center justify-between gap-2">
+                  <div>
+                    <h2 class="text-sm font-semibold text-slate-50">Recent entries (local)</h2>
+                    <p class="text-[11px] text-slate-500">
+                      Only what you have logged from this browser is shown here.
+                    </p>
+                  </div>
+                  <span
+                    class="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-mono text-slate-400"
+                    >Preview</span
+                  >
+                </header>
+                <div id="recent-entries" class="mt-2 space-y-2 text-xs text-slate-200"></div>
+              </div>
+
+              <div
+                class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 text-xs text-slate-300 shadow-lg shadow-slate-950/60"
+              >
+                <h3 class="mb-2 text-sm font-semibold text-slate-50">Suggested columns for your Sheets</h3>
+                <p class="mb-1 text-[11px] text-slate-400">
+                  Sheet <span class="font-mono text-sky-300">Users</span> (first sheet – login registry):
+                </p>
+                <ol class="list-inside list-decimal space-y-1 text-[11px] text-slate-300">
+                  <li><span class="font-mono text-sky-300">Username</span></li>
+                  <li><span class="font-mono text-sky-300">Password Hash</span> – value sent from the HTML page.</li>
+                  <li><span class="font-mono text-sky-300">Full Name</span></li>
+                  <li><span class="font-mono text-sky-300">Created At</span> – timestamp.</li>
+                </ol>
+                <p class="mt-3 mb-1 text-[11px] text-slate-400">
+                  Per-user activity sheets (one sheet per username, created automatically):
+                </p>
+                <ol class="list-inside list-decimal space-y-1 text-[11px] text-slate-300">
+                  <li><span class="font-mono text-sky-300">Logged At</span> – automatic timestamp from Apps Script.</li>
+                  <li><span class="font-mono text-sky-300">Date</span> – the working date you select here.</li>
+                  <li><span class="font-mono text-sky-300">Start Time</span> / <span class="font-mono text-sky-300">End Time</span></li>
+                  <li><span class="font-mono text-sky-300">Time Slot</span> – label such as "Morning focus".</li>
+                  <li><span class="font-mono text-sky-300">Category</span> – deep work, meetings, admin, etc.</li>
+                  <li><span class="font-mono text-sky-300">Activity</span> – main work done.</li>
+                  <li><span class="font-mono text-sky-300">Outcome / Notes</span></li>
+                  <li><span class="font-mono text-sky-300">Tags</span> – for filtering / pivoting.</li>
+                  <li><span class="font-mono text-sky-300">Username</span> – copied from the login user.
+                  </li>
+                </ol>
+              </div>
+            </section>
+          </div>
+
+          <!-- SETUP + Apps Script code -->
+          <section
+            class="rounded-2xl border border-slate-800 bg-slate-950/80 p-4 text-xs text-slate-200 shadow-lg shadow-slate-950/60 sm:p-5"
+          >
+            <h2 class="mb-2 text-sm font-semibold text-slate-50">
+              How to connect this page to your multi-user Google Sheet
+            </h2>
+            <ol class="list-inside list-decimal space-y-1 text-[11px] text-slate-300">
+              <li>Create a new Google Sheet (or open an existing one).</li>
+              <li>
+                Make sure the first sheet is named <span class="font-mono text-sky-300">Users</span>. This will store your
+                usernames and password hashes.
+              </li>
+              <li>In the Sheet, go to <span class="font-mono text-sky-300">Extensions → Apps Script</span>.</li>
+              <li>Delete any starter code and paste the Apps Script code shown below.</li>
+              <li>Click <span class="font-mono text-sky-300">Deploy → New deployment → Web app</span>.</li>
+              <li>
+                Set <span class="font-mono text-sky-300">Who has access</span> to
+                <span class="font-mono text-sky-300">Anyone</span> (or "Anyone with the link").
+              </li>
+              <li>Copy the Web App URL that Apps Script gives you.</li>
+              <li>
+                Paste that URL into the <span class="font-mono text-sky-300">Apps Script Web App URL</span> box at the top
+                of this page.
+              </li>
+              <li>
+                Use the <span class="font-mono text-sky-300">Register new user</span> form above to create a user. A sheet
+                for that username will be created automatically.
+              </li>
+              <li>
+                Log in as that user and start logging activities; each submit will add a new row into the user's sheet,
+                with newest entries right under the header.
+              </li>
+            </ol>
+
+            <details class="mt-3 rounded-md border border-slate-800 bg-slate-950/90 px-3 py-2">
+              <summary class="cursor-pointer text-sm font-medium text-slate-50">
+                Show Google Apps Script code for the Sheet (copy from here)
+              </summary>
+              <p class="mt-2 text-[11px] text-slate-300">
+                Copy everything inside this box into the Apps Script editor for your spreadsheet.
+              </p>
+              <pre
+                class="mt-2 overflow-x-auto rounded-md bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-100"
+              ><code>// Google Apps Script – multi-user backend for the daily activity tracker.
+// Sheet structure:
+//   - A sheet named "Users" stores username + password hash.
+//   - For each username, a per-user activity sheet is created automatically.
+
+const USERS_SHEET_NAME = 'Users';
+const ACTIVITY_HEADERS = [
+  'Logged At',
+  'Date',
+  'Start Time',
+  'End Time',
+  'Time Slot',
+  'Category',
+  'Activity',
+  'Outcome / Notes',
+  'Tags',
+  'Username'
+];
+
+function doPost(e) {
+  const p = (e &amp;&amp; e.parameter) ? e.parameter : {};
+  const actionRaw = p.action || '';
+  const action = String(actionRaw).toLowerCase();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  let result;
+
+  if (action === 'registeruser') {
+    result = handleRegisterUser(ss, p);
+  } else if (action === 'logactivity') {
+    result = handleLogActivity(ss, p);
+  } else {
+    // Fallback: treat as a simple activity log if action is missing.
+    result = handleLogActivity(ss, p);
+  }
+
+  return jsonResponse(result);
+}
+
+// Store or update a user in the Users sheet and ensure their activity sheet exists.
+// NOTE: The HTML page hashes the password before sending it here, but this is still
+//       not suitable for high-security logins. Treat it as a convenience feature only.
+function handleRegisterUser(ss, p) {
+  const username = String(p.username || '').trim();
+  const passwordHash = String(p.passwordHash || '').trim();
+  const fullName = String(p.fullName || '').trim();
+
+  if (!username || !passwordHash) {
+    return {
+      ok: false,
+      message: 'Username and passwordHash are required.'
+    };
+  }
+
+  const sheet = ss.getSheetByName(USERS_SHEET_NAME) || ss.insertSheet(USERS_SHEET_NAME);
+  const userHeaders = ['Username', 'Password Hash', 'Full Name', 'Created At'];
+
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(userHeaders);
+  }
+
+  const lastRow = sheet.getLastRow();
+  let existingRow = -1;
+
+  if (lastRow &gt; 1) {
+    const usernamesRange = sheet.getRange(2, 1, lastRow - 1, 1);
+    const usernames = usernamesRange.getValues();
+
+    for (let i = 0; i &lt; usernames.length; i++) {
+      const existingName = String(usernames[i][0]).trim();
+      if (existingName === username) {
+        existingRow = i + 2; // offset because header is row 1
+        break;
+      }
+    }
+  }
+
+  const now = new Date();
+  const rowValues = [username, passwordHash, fullName, now];
+
+  if (existingRow === -1) {
+    sheet.appendRow(rowValues);
+  } else {
+    sheet.getRange(existingRow, 1, 1, rowValues.length).setValues([rowValues]);
+  }
+
+  const userSheet = getOrCreateUserActivitySheet(ss, username);
+  ensureActivityHeader(userSheet);
+
+  return {
+    ok: true,
+    message: 'User registered or updated',
+    username: username,
+    userSheetName: userSheet.getName()
+  };
+}
+
+// Log an activity for a given user. Newest entries are inserted right under the header.
+function handleLogActivity(ss, p) {
+  const username = String(p.username || '').trim() || 'anonymous';
+  const sheet = getOrCreateUserActivitySheet(ss, username);
+
+  ensureActivityHeader(sheet);
+
+  const now = new Date();
+
+  sheet.insertRowBefore(2); // insert under header (row 1)
+  sheet.getRange(2, 1, 1, ACTIVITY_HEADERS.length).setValues([[
+    now,              // Logged At (timestamp)
+    p.date || '',
+    p.startTime || '',
+    p.endTime || '',
+    p.timeSlot || '',
+    p.category || '',
+    p.activity || '',
+    p.outcome || '',
+    p.tags || '',
+    username
+  ]]);
+
+  return {
+    ok: true,
+    message: 'Activity saved',
+    username: username,
+    sheetName: sheet.getName()
+  };
+}
+
+// Create or return the per-user activity sheet.
+function getOrCreateUserActivitySheet(ss, username) {
+  const sheetName = safeSheetNameFromUsername(username);
+  let sheet = ss.getSheetByName(sheetName);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(sheetName);
+  }
+
+  return sheet;
+}
+
+// Build a safe sheet name from a username.
+function safeSheetNameFromUsername(username) {
+  let name = String(username || '').trim();
+  if (!name) {
+    name = 'user';
+  }
+
+  // Replace invalid characters for sheet names: []:*?/\
+  name = name.replace(/[\[\]:*?/\\]/g, '_');
+
+  // Prefix so it is easy to recognise user sheets.
+  if (name.indexOf('u_') !== 0) {
+    name = 'u_' + name;
+  }
+
+  // Limit length to something reasonable.
+  if (name.length &gt; 80) {
+    name = name.substring(0, 80);
+  }
+
+  return name;
+}
+
+// Ensure the activity header row exists on a given sheet.
+function ensureActivityHeader(sheet) {
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(ACTIVITY_HEADERS);
+  }
+}
+
+// Helper to return JSON from the Web App.
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj || {}))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+// Optional: helper to create a simple dashboard sheet (run once from the editor).
+function createDashboardSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName('Dashboard') || ss.insertSheet('Dashboard');
+
+  sheet.clear();
+  sheet.getRange('A1').setValue('Multi-User Daily Activity Overview');
+  sheet.getRange('A1').setFontWeight('bold');
+  sheet.getRange('A3').setValue('Tip: Build pivot tables from the per-user sheets (u_*) to create your dashboard.');
+}
+</code></pre>
+              <p class="mt-3 text-[11px] text-slate-400">
+                After data starts flowing into the per-user sheets (named like
+                <span class="font-mono text-sky-300">u_username</span>), create another sheet named
+                <span class="font-mono text-sky-300">Dashboard</span> and build pivot tables or charts using those sheets as
+                your data source.
+              </p>
+            </details>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const form = document.getElementById('activity-form');
+        const dateInput = document.getElementById('date');
+        const scriptUrlInput = document.getElementById('script-url');
+        const scriptUrlStatus = document.getElementById('script-url-status');
+        const statusBox = document.getElementById('status-box');
+        const statusText = document.getElementById('status-text');
+        const recentContainer = document.getElementById('recent-entries');
+        const clearFormBtn = document.getElementById('clear-form-btn');
+        const openWebAppBtn = document.getElementById('open-webapp-btn');
+
+        // Auth-related elements
+        const authSection = document.getElementById('auth-section');
+        const appMain = document.getElementById('app-main');
+        const userStatusBar = document.getElementById('user-status-bar');
+        const loggedInUsernameSpan = document.getElementById('logged-in-username');
+        const logoutBtn = document.getElementById('logout-btn');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const authStatusBox = document.getElementById('auth-status-box');
+        const authStatusText = document.getElementById('auth-status-text');
+
+        const SETTINGS_KEY = 'activityTrackerSettings_v1';
+        const RECENT_KEY = 'activityTrackerRecent_v1';
+        const USERS_KEY = 'activityTrackerUsers_v1';
+
+        // Set default date to today
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        const todayStr = `${yyyy}-${mm}-${dd}`;
+        if (dateInput && !dateInput.value) {
+          dateInput.value = todayStr;
+        }
+
+        let settings = {
+          scriptUrl: '',
+          currentUser: ''
+        };
+
+        let localUsers = [];
+
+        function loadSettings() {
+          try {
+            const saved = localStorage.getItem(SETTINGS_KEY);
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (parsed && typeof parsed === 'object') {
+                settings = Object.assign(settings, parsed);
+              }
+            }
+          } catch (err) {
+            console.error('Failed to load settings', err);
+          }
+
+          if (settings.scriptUrl && scriptUrlInput) {
+            scriptUrlInput.value = settings.scriptUrl;
+          }
+        }
+
+        function persistSettings() {
+          try {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+          } catch (err) {
+            console.error('Failed to save settings', err);
+          }
+        }
+
+        function loadUsers() {
+          try {
+            const saved = localStorage.getItem(USERS_KEY);
+            if (!saved) return;
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              localUsers = parsed.filter((u) => u && typeof u.username === 'string');
+            }
+          } catch (err) {
+            console.error('Failed to load users', err);
+          }
+        }
+
+        function persistUsers() {
+          try {
+            localStorage.setItem(USERS_KEY, JSON.stringify(localUsers));
+          } catch (err) {
+            console.error('Failed to save users', err);
+          }
+        }
+
+        function setAuthStatus(message, type) {
+          if (!authStatusBox || !authStatusText) return;
+          authStatusText.textContent = message;
+          const baseClass = 'mt-4 rounded-md border px-3 py-2 text-xs';
+          if (type === 'error') {
+            authStatusBox.className = `${baseClass} border-rose-500/60 bg-rose-500/10 text-rose-100`;
+          } else if (type === 'success') {
+            authStatusBox.className = `${baseClass} border-emerald-500/60 bg-emerald-500/10 text-emerald-100`;
+          } else {
+            authStatusBox.className = `${baseClass} border-sky-500/60 bg-sky-500/10 text-sky-100`;
+          }
+          authStatusBox.classList.remove('hidden');
+
+          if (type !== 'progress') {
+            setTimeout(() => {
+              authStatusBox.classList.add('hidden');
+            }, 4000);
+          }
+        }
+
+        function updateAuthUI() {
+          const hasUser = !!settings.currentUser;
+          if (hasUser) {
+            if (authSection) authSection.classList.add('hidden');
+            if (appMain) appMain.classList.remove('hidden');
+            if (userStatusBar) userStatusBar.classList.remove('hidden');
+            if (loggedInUsernameSpan) loggedInUsernameSpan.textContent = settings.currentUser;
+          } else {
+            if (authSection) authSection.classList.remove('hidden');
+            if (appMain) appMain.classList.add('hidden');
+            if (userStatusBar) userStatusBar.classList.add('hidden');
+            if (loggedInUsernameSpan) loggedInUsernameSpan.textContent = '';
+          }
+        }
+
+        function loadRecent() {
+          try {
+            const raw = localStorage.getItem(RECENT_KEY);
+            if (!raw) return [];
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) return arr;
+          } catch (err) {
+            console.error('Failed to load recent entries', err);
+          }
+          return [];
+        }
+
+        function saveRecent(list) {
+          try {
+            localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+          } catch (err) {
+            console.error('Failed to save recent entries', err);
+          }
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        }
+
+        function renderRecent() {
+          if (!recentContainer) return;
+          const list = loadRecent();
+          if (!list.length) {
+            recentContainer.innerHTML =
+              '<p class="text-[11px] text-slate-500">No entries logged from this browser yet.</p>';
+            return;
+          }
+
+          const maxItems = 10;
+          const items = list.slice(0, maxItems).map((item) => {
+            const datetimeLabel = item.dateDisplay || item.date || '';
+            let slot = '';
+            if (item.timeSlot) {
+              slot = item.timeSlot;
+            } else if (item.startTime && item.endTime) {
+              slot = `${item.startTime}–${item.endTime}`;
+            } else if (item.startTime) {
+              slot = item.startTime;
+            }
+
+            const category = item.category || '';
+            const activity = item.activity || '';
+            const tags = item.tags || '';
+            const username = item.username || '';
+
+            return `
+              <li class="flex flex-col gap-0.5 rounded-md border border-slate-800 bg-slate-900/70 px-3 py-2">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <div class="text-xs font-medium text-slate-100">${escapeHtml(datetimeLabel)}</div>
+                  <div class="flex flex-wrap items-center justify-end gap-2">
+                    ${slot ? `<span class="text-[11px] text-slate-400">${escapeHtml(slot)}</span>` : ''}
+                    ${username ? `<span class="rounded-full bg-slate-950 px-2 py-0.5 text-[10px] text-slate-300">@${escapeHtml(username)}</span>` : ''}
+                  </div>
+                </div>
+                ${category ? `<div class="text-[10px] uppercase tracking-wide text-sky-400">${escapeHtml(category)}</div>` : ''}
+                ${activity ? `<div class="text-xs text-slate-100">${escapeHtml(activity)}</div>` : ''}
+                ${tags ? `<div class="text-[10px] text-slate-400"># ${escapeHtml(tags)}</div>` : ''}
+              </li>
+            `;
+          });
+
+          recentContainer.innerHTML = `<ul class="flex flex-col gap-2">${items.join('')}</ul>`;
+        }
+
+        function showStatus(message, type) {
+          if (!statusBox || !statusText) return;
+          statusText.textContent = message;
+          const baseClass = 'rounded-md border px-3 py-2 text-xs';
+          if (type === 'error') {
+            statusBox.className = `${baseClass} border-rose-500/60 bg-rose-500/10 text-rose-100`;
+          } else if (type === 'success') {
+            statusBox.className = `${baseClass} border-emerald-500/60 bg-emerald-500/10 text-emerald-100`;
+          } else {
+            statusBox.className = `${baseClass} border-sky-500/60 bg-sky-500/10 text-sky-100`;
+          }
+          statusBox.classList.remove('hidden');
+
+          if (type !== 'progress') {
+            setTimeout(() => {
+              statusBox.classList.add('hidden');
+            }, 4000);
+          }
+        }
+
+        async function hashPassword(password) {
+          const text = String(password || '');
+          if (!text) return '';
+          if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+            try {
+              const encoder = new TextEncoder();
+              const data = encoder.encode(text);
+              const digest = await window.crypto.subtle.digest('SHA-256', data);
+              const hashArray = Array.from(new Uint8Array(digest));
+              return hashArray.map((b) => b.toString(16).padStart(2, '0')).join('');
+            } catch (err) {
+              console.error('Hashing failed, falling back to plain text', err);
+              return text;
+            }
+          }
+          return text;
+        }
+
+        function findLocalUser(username) {
+          const name = String(username || '').trim().toLowerCase();
+          if (!name) return null;
+          return (
+            localUsers.find((u) => String(u.username || '').trim().toLowerCase() === name) || null
+          );
+        }
+
+        async function sendToAppsScript(formData, purpose) {
+          const scriptUrl = (settings.scriptUrl || '').trim();
+          if (!scriptUrl) {
+            console.warn('No Apps Script Web App URL set; skipping backend send for', purpose);
+            return;
+          }
+          try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            await fetch(scriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              body: formData,
+              signal: controller.signal
+            });
+
+            clearTimeout(timeoutId);
+          } catch (err) {
+            console.error('Failed to send to Apps Script for', purpose, err);
+          }
+        }
+
+        // Load stored settings and users first
+        loadSettings();
+        loadUsers();
+        updateAuthUI();
+        renderRecent();
+
+        // Script URL input persistence
+        if (scriptUrlInput) {
+          scriptUrlInput.addEventListener('change', () => {
+            settings.scriptUrl = scriptUrlInput.value.trim();
+            try {
+              localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+              scriptUrlStatus.textContent = 'Saved locally';
+              scriptUrlStatus.className = 'text-[10px] text-emerald-400';
+              setTimeout(() => {
+                scriptUrlStatus.textContent = '';
+              }, 2000);
+            } catch (err) {
+              console.error('Failed to save settings', err);
+              scriptUrlStatus.textContent = 'Could not save (localStorage blocked)';
+              scriptUrlStatus.className = 'text-[10px] text-amber-400';
+            }
+          });
+        }
+
+        // Login handler
+        if (loginForm) {
+          loginForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const usernameInput = document.getElementById('login-username');
+            const passwordInput = document.getElementById('login-password');
+            const username = usernameInput ? usernameInput.value.trim() : '';
+            const password = passwordInput ? passwordInput.value : '';
+
+            if (!username || !password) {
+              setAuthStatus('Enter both username and password.', 'error');
+              return;
+            }
+
+            const user = findLocalUser(username);
+            if (!user) {
+              setAuthStatus('No such user stored in this browser. Please register first.', 'error');
+              return;
+            }
+
+            const hash = await hashPassword(password);
+            if (!hash || hash !== user.passwordHash) {
+              setAuthStatus('Incorrect password.', 'error');
+              return;
+            }
+
+            settings.currentUser = user.username;
+            persistSettings();
+            updateAuthUI();
+            setAuthStatus('Logged in.', 'success');
+
+            if (passwordInput) passwordInput.value = '';
+          });
+        }
+
+        // Registration handler
+        if (registerForm) {
+          registerForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const fullNameInput = document.getElementById('register-fullname');
+            const usernameInput = document.getElementById('register-username');
+            const passwordInput = document.getElementById('register-password');
+            const confirmInput = document.getElementById('register-confirm');
+
+            const fullName = fullNameInput ? fullNameInput.value.trim() : '';
+            const usernameRaw = usernameInput ? usernameInput.value.trim() : '';
+            const password = passwordInput ? passwordInput.value : '';
+            const confirm = confirmInput ? confirmInput.value : '';
+
+            if (!usernameRaw || !password || !confirm) {
+              setAuthStatus('Username and both password fields are required.', 'error');
+              return;
+            }
+
+            if (password !== confirm) {
+              setAuthStatus('Passwords do not match.', 'error');
+              return;
+            }
+
+            const username = usernameRaw.replace(/\s+/g, '_');
+            if (findLocalUser(username)) {
+              setAuthStatus('A user with this name already exists in this browser.', 'error');
+              return;
+            }
+
+            const passwordHash = await hashPassword(password);
+            const newUser = { username, passwordHash, fullName };
+            localUsers.unshift(newUser);
+            persistUsers();
+
+            settings.currentUser = username;
+            persistSettings();
+            updateAuthUI();
+
+            setAuthStatus(
+              'User registered locally and login completed. Attempting to create user in Google Sheet…',
+              'success'
+            );
+
+            if (passwordInput) passwordInput.value = '';
+            if (confirmInput) confirmInput.value = '';
+
+            const fd = new FormData();
+            fd.append('action', 'registerUser');
+            fd.append('username', username);
+            fd.append('passwordHash', passwordHash);
+            fd.append('fullName', fullName);
+
+            sendToAppsScript(fd, 'registerUser');
+          });
+        }
+
+        // Logout handler
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            settings.currentUser = '';
+            persistSettings();
+            updateAuthUI();
+            setAuthStatus('Logged out. You can log in again or register another user.', 'success');
+          });
+        }
+
+        // Activity form submit handler
+        if (form) {
+          form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!settings.currentUser) {
+              showStatus('Please log in first before logging activities.', 'error');
+              return;
+            }
+
+            const scriptUrl = (settings.scriptUrl || '').trim();
+            if (!scriptUrl) {
+              showStatus('Add your Apps Script Web App URL in the box above first.', 'error');
+              return;
+            }
+
+            const formData = new FormData(form);
+            formData.append('username', settings.currentUser);
+            formData.append('action', 'logActivity');
+
+            // Store a local copy for the preview panel
+            const payload = {};
+            formData.forEach((value, key) => {
+              payload[key] = String(value).trim();
+            });
+
+            const now = new Date();
+            const record = Object.assign({}, payload, {
+              createdAt: now.toISOString(),
+              dateDisplay: payload.date || todayStr
+            });
+
+            const recent = loadRecent();
+            recent.unshift(record);
+            saveRecent(recent);
+            renderRecent();
+
+            showStatus('Saving to Google Sheets…', 'progress');
+
+            try {
+              const controller = new AbortController();
+              const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+              await fetch(scriptUrl, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: formData,
+                signal: controller.signal
+              });
+
+              clearTimeout(timeoutId);
+              showStatus(
+                'Entry sent to Google Sheets (Apps Script will write it into your sheet).',
+                'success'
+              );
+
+              form.reset();
+              if (dateInput) {
+                dateInput.value = todayStr;
+              }
+            } catch (err) {
+              console.error('Failed to send to Apps Script', err);
+              showStatus('Could not send entry. Check your Web App URL and internet connection.', 'error');
+            }
+          });
+        }
+
+        // Clear form button
+        if (clearFormBtn && form) {
+          clearFormBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            form.reset();
+            if (dateInput) {
+              dateInput.value = todayStr;
+            }
+            showStatus('Form cleared.', 'success');
+          });
+        }
+
+        // Open Web App button
+        if (openWebAppBtn) {
+          openWebAppBtn.addEventListener('click', (event) => {
+            event.preventDefault();
+            const scriptUrl = (settings.scriptUrl || '').trim();
+            if (!scriptUrl) {
+              showStatus('No Web App URL saved yet.', 'error');
+              return;
+            }
+            window.open(scriptUrl, '_blank');
+          });
+        }
+      });
+    </script>
+  </body>
+</html>    
